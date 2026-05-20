@@ -138,4 +138,5 @@ C:\Users\Ghulam Mustafa\source\repos\BloodManagementSystem\BloodManagementSystem
 C:\Users\Ghulam Mustafa\source\repos\BloodManagementSystem\BloodManagementSystem\obj\Debug\net8.0\ref\BloodManagementSystem.dll
 C:\Users\Ghulam Mustafa\source\repos\BloodManagementSystem\BloodManagementSystem\bin\Debug\net8.0\Microsoft.AspNetCore.Identity.UI.dll
 C:\Users\Ghulam Mustafa\source\repos\BloodManagementSystem\BloodManagementSystem\obj\Debug\net8.0\BloodManagementSystem.MvcApplicationPartsAssemblyInfo.cs
-C:\Users\Ghulam Mustafa\source\repos\BloodManagementSystem\BloodManagementSystem\obj\Debug\net8.0\swae.build.ex.cache
+C:\Users\Ghulam Mustafa\source\repos\BloodManagementSystem\BloodManagementSystem\obj\Debug\net8.0\BloodManagementSystem.sourcelink.json
+C:\Users\Ghulam Mustafa\source\repos\BloodManagementSystem\BloodManagementSystem\obj\Debug\net8.0\staticwebassets.upToDateCheck.txt
