@@ -15,7 +15,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("BloodManagementSystem")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+b4d97d4fb622e98a1761e01952ec268a3e454fb6")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+e2b5386b468bee4ba20d8b3ac2a1955c5ded8926")]
 [assembly: System.Reflection.AssemblyProductAttribute("BloodManagementSystem")]
 [assembly: System.Reflection.AssemblyTitleAttribute("BloodManagementSystem")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

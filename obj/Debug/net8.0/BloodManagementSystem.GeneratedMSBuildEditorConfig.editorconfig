@@ -20,6 +20,34 @@ build_property._RazorSourceGeneratorDebug =
 build_property.EffectiveAnalysisLevelStyle = 8.0
 build_property.EnableCodeStyleSeverity = 
 
+[C:/Users/Ghulam Mustafa/source/repos/BloodManagementSystem/BloodManagementSystem/BloodManagementSystem/Components/App.razor]
+build_metadata.AdditionalFiles.TargetPath = Qmxvb2RNYW5hZ2VtZW50U3lzdGVtXENvbXBvbmVudHNcQXBwLnJhem9y
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/Ghulam Mustafa/source/repos/BloodManagementSystem/BloodManagementSystem/BloodManagementSystem/Components/Pages/Counter.razor]
+build_metadata.AdditionalFiles.TargetPath = Qmxvb2RNYW5hZ2VtZW50U3lzdGVtXENvbXBvbmVudHNcUGFnZXNcQ291bnRlci5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/Ghulam Mustafa/source/repos/BloodManagementSystem/BloodManagementSystem/BloodManagementSystem/Components/Pages/Error.razor]
+build_metadata.AdditionalFiles.TargetPath = Qmxvb2RNYW5hZ2VtZW50U3lzdGVtXENvbXBvbmVudHNcUGFnZXNcRXJyb3IucmF6b3I=
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/Ghulam Mustafa/source/repos/BloodManagementSystem/BloodManagementSystem/BloodManagementSystem/Components/Pages/Home.razor]
+build_metadata.AdditionalFiles.TargetPath = Qmxvb2RNYW5hZ2VtZW50U3lzdGVtXENvbXBvbmVudHNcUGFnZXNcSG9tZS5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/Ghulam Mustafa/source/repos/BloodManagementSystem/BloodManagementSystem/BloodManagementSystem/Components/Pages/Weather.razor]
+build_metadata.AdditionalFiles.TargetPath = Qmxvb2RNYW5hZ2VtZW50U3lzdGVtXENvbXBvbmVudHNcUGFnZXNcV2VhdGhlci5yYXpvcg==
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/Ghulam Mustafa/source/repos/BloodManagementSystem/BloodManagementSystem/BloodManagementSystem/Components/Routes.razor]
+build_metadata.AdditionalFiles.TargetPath = Qmxvb2RNYW5hZ2VtZW50U3lzdGVtXENvbXBvbmVudHNcUm91dGVzLnJhem9y
+build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/Ghulam Mustafa/source/repos/BloodManagementSystem/BloodManagementSystem/BloodManagementSystem/Components/_Imports.razor]
+build_metadata.AdditionalFiles.TargetPath = Qmxvb2RNYW5hZ2VtZW50U3lzdGVtXENvbXBvbmVudHNcX0ltcG9ydHMucmF6b3I=
+build_metadata.AdditionalFiles.CssScope = 
+
 [C:/Users/Ghulam Mustafa/source/repos/BloodManagementSystem/BloodManagementSystem/Components/App.razor]
 build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xBcHAucmF6b3I=
 build_metadata.AdditionalFiles.CssScope = 
@@ -71,6 +99,14 @@ build_metadata.AdditionalFiles.CssScope =
 [C:/Users/Ghulam Mustafa/source/repos/BloodManagementSystem/BloodManagementSystem/Components/_Imports.razor]
 build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xfSW1wb3J0cy5yYXpvcg==
 build_metadata.AdditionalFiles.CssScope = 
+
+[C:/Users/Ghulam Mustafa/source/repos/BloodManagementSystem/BloodManagementSystem/BloodManagementSystem/Components/Layout/MainLayout.razor]
+build_metadata.AdditionalFiles.TargetPath = Qmxvb2RNYW5hZ2VtZW50U3lzdGVtXENvbXBvbmVudHNcTGF5b3V0XE1haW5MYXlvdXQucmF6b3I=
+build_metadata.AdditionalFiles.CssScope = b-p97e08eew4
+
+[C:/Users/Ghulam Mustafa/source/repos/BloodManagementSystem/BloodManagementSystem/BloodManagementSystem/Components/Layout/NavMenu.razor]
+build_metadata.AdditionalFiles.TargetPath = Qmxvb2RNYW5hZ2VtZW50U3lzdGVtXENvbXBvbmVudHNcTGF5b3V0XE5hdk1lbnUucmF6b3I=
+build_metadata.AdditionalFiles.CssScope = b-xpf13vxkvh
 
 [C:/Users/Ghulam Mustafa/source/repos/BloodManagementSystem/BloodManagementSystem/Components/Layout/MainLayout.razor]
 build_metadata.AdditionalFiles.TargetPath = Q29tcG9uZW50c1xMYXlvdXRcTWFpbkxheW91dC5yYXpvcg==
