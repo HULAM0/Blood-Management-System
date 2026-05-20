@@ -1,0 +1,245 @@
+@page "/donors"
+@rendermode InteractiveServer
+@attribute [Authorize]
+@inject DonorService DS
+<PageTitle>Donors</PageTitle>
+
+@* Header *@
+<div class="dashboard-header fade-in">
+    <h4 class="fw-bold"><i class="bi bi-people-fill text-danger"></i> Donors Management</h4>
+    <button class="btn btn-red" @onclick="ShowAdd">
+        <i class="bi bi-plus-circle me-1"></i>Add Donor
+    </button>
+</div>
+
+@* Alert message *@
+@if (msg != "")
+{
+    <div class="alert alert-success fade-in shadow-sm">
+        <i class="bi bi-check-circle-fill me-2"></i>@msg
+    </div>
+}
+
+@* Search *@
+<div class="card-box fade-in mb-4">
+    <h6 class="fw-bold text-muted mb-3"><i class="bi bi-funnel-fill me-1"></i>Filter Donors</h6>
+    <div class="row g-3">
+        <div class="col-md-5">
+            <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-search"></i></span>
+                <input class="form-control" placeholder="Search name..."
+                       @bind="search" @oninput="Filter"/>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="input-group">
+                <span class="input-group-text"><i class="bi bi-droplet-half"></i></span>
+                <select class="form-select" @bind="bgFilter" @bind:after="Filter">
+                    <option value="">All Blood Groups</option>
+                    @foreach (var x in bgs) { <option>@x</option> }
+                </select>
+            </div>
+        </div>
+    </div>
+</div>
+
+@* Table *@
+<div class="card-box fade-in p-0 border-0 shadow-sm overflow-hidden">
+    <div class="table-responsive">
+        <table class="table mb-0">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Name</th>
+                    <th>Blood Group</th>
+                    <th>Age</th>
+                    <th>City</th>
+                    <th>Eligible</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (list.Count == 0)
+                {
+                    <tr>
+                        <td colspan="7" class="text-center py-5 text-muted">
+                            <i class="bi bi-inbox-fill d-block mb-2" style="font-size: 2rem;"></i>
+                            No donors found matching criteria
+                        </td>
+                    </tr>
+                }
+                else
+                {
+                    @foreach (var d in list)
+                    {
+                        <tr>
+                            <td class="fw-bold text-muted">#@d.Id</td>
+                            <td class="fw-semibold">@d.FullName</td>
+                            <td><span class="bdot">@d.BloodGroup</span></td>
+                            <td>@d.Age yrs</td>
+                            <td>@d.City</td>
+                            <td>
+                                <span class="badge @(d.IsEligible ? "bg-success" : "bg-danger")">
+                                    @(d.IsEligible ? "Yes" : "No")
+                                </span>
+                            </td>
+                            <td class="text-end">
+                                <button class="btn btn-sm btn-outline-primary me-1"
+                                        @onclick="() => ShowEdit(d)">
+                                    <i class="bi bi-pencil"></i>
+                                </button>
+                                <button class="btn btn-sm btn-outline-danger"
+                                        @onclick="() => Delete(d.Id)">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@* Add / Edit Form *@
+@if (showForm)
+{
+    <div class="modal-backdrop fade show"></div>
+    <div class="modal fade show d-block">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header text-white">
+                    <h5 class="modal-title fw-bold"><i class="bi bi-person-fill-plus me-2"></i>@(isEdit ? "Edit Donor Info" : "Register New Donor")</h5>
+                    <button type="button" class="btn-close btn-close-white"
+                            @onclick="() => showForm = false"></button>
+                </div>
+                <div class="modal-body">
+                    @if (formErr != "")
+                    {
+                        <div class="alert alert-danger py-2">
+                            <i class="bi bi-exclamation-circle-fill me-2"></i>@formErr
+                        </div>
+                    }
+                    <EditForm Model="current" OnValidSubmit="SaveDonor" FormName="DonorForm">
+                        <DataAnnotationsValidator/>
+                        <div class="row g-3">
+                            <div class="col-12">
+                                <label class="form-label">Full Name*</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="bi bi-person"></i></span>
+                                    <InputText @bind-Value="current.FullName" class="form-control" placeholder="e.g. John Doe"/>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label">Blood Group*</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="bi bi-droplet-fill"></i></span>
+                                    <InputSelect @bind-Value="current.BloodGroup" class="form-select">
+                                        <option value="">--Select--</option>
+                                        @foreach (var x in bgs) { <option>@x</option> }
+                                    </InputSelect>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label">Age (18-65)*</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="bi bi-calendar-event"></i></span>
+                                    <InputNumber @bind-Value="current.Age" class="form-control"/>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label">Gender*</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="bi bi-gender-ambiguous"></i></span>
+                                    <InputSelect @bind-Value="current.Gender" class="form-select">
+                                        <option value="">--Select--</option>
+                                        <option>Male</option>
+                                        <option>Female</option>
+                                        <option>Other</option>
+                                    </InputSelect>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label">Phone*</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="bi bi-telephone"></i></span>
+                                    <InputText @bind-Value="current.Phone" class="form-control" placeholder="03xx-xxxxxxx"/>
+                                </div>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">City*</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="bi bi-geo-alt"></i></span>
+                                    <InputText @bind-Value="current.City" class="form-control" placeholder="e.g. Lahore"/>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mt-4 d-flex justify-content-end gap-2">
+                            <button type="button" class="btn btn-outline-danger px-4"
+                                    @onclick="() => showForm = false">Cancel</button>
+                            <button type="submit" class="btn btn-red px-4">
+                                <i class="bi bi-save me-1"></i>Save
+                            </button>
+                        </div>
+                    </EditForm>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    List<Donor> all = new(), list = new();
+    Donor current = new();
+    string search = "", bgFilter = "", msg = "", formErr = "";
+    string[] bgs = { "A+","A-","B+","B-","AB+","AB-","O+","O-" };
+    bool showForm = false, isEdit = false;
+
+    protected override async Task OnInitializedAsync()
+    {
+        all = await DS.GetAllAsync();
+        list = all;
+    }
+
+    void Filter() => list = all.Where(d =>
+        (search == "" || d.FullName.Contains(search, StringComparison.OrdinalIgnoreCase)) &&
+        (bgFilter == "" || d.BloodGroup == bgFilter)).ToList();
+
+    void ShowAdd() { current = new(); isEdit = false; formErr = ""; showForm = true; }
+
+    void ShowEdit(Donor d)
+    {
+        current = new Donor
+        {
+            Id = d.Id, FullName = d.FullName, BloodGroup = d.BloodGroup,
+            Age = d.Age, Gender = d.Gender, Phone = d.Phone, City = d.City
+        };
+        isEdit = true; formErr = ""; showForm = true;
+    }
+
+    async Task SaveDonor()
+    {
+        if (isEdit)
+        {
+            await DS.UpdateAsync(current);
+            msg = "Donor updated!";
+        }
+        else
+        {
+            var ok = await DS.AddAsync(current);
+            if (!ok) { formErr = "Age must be 18 to 65."; return; }
+            msg = "Donor added!";
+        }
+        showForm = false;
+        all = await DS.GetAllAsync();
+        Filter();
+    }
+
+    async Task Delete(int id)
+    {
+        await DS.DeleteAsync(id);
+        msg = "Donor deleted!";
+        all = await DS.GetAllAsync();
+        Filter();
+    }
+}

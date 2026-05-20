@@ -1,0 +1,40 @@
+@rendermode InteractiveServer
+@inject NavigationManager Nav
+
+<div class="sidebar">
+    <a href="/" class="sidebar-logo text-center py-4">
+        <i class="bi bi-droplet-fill text-white fs-3 d-block mb-2 ripple-heart"></i>
+        <span class="fs-5 tracking-wide">BLOOD BANK</span>
+    </a>
+    <ul class="nav flex-column mt-3 px-2">
+        <li class="nav-item mb-1">
+            <NavLink class="nav-link rounded-3 px-3 py-2 d-flex align-items-center" href="/" Match="NavLinkMatch.All">
+                <i class="bi bi-speedometer2 fs-5 me-3"></i>Dashboard
+            </NavLink>
+        </li>
+        <li class="nav-item mb-1">
+            <NavLink class="nav-link rounded-3 px-3 py-2 d-flex align-items-center" href="/donors">
+                <i class="bi bi-people-fill fs-5 me-3"></i>Donors
+            </NavLink>
+        </li>
+        <li class="nav-item mb-1">
+            <NavLink class="nav-link rounded-3 px-3 py-2 d-flex align-items-center" href="/hospitals">
+                <i class="bi bi-hospital-fill fs-5 me-3"></i>Hospitals
+            </NavLink>
+        </li>
+        <li class="nav-item mb-1">
+            <NavLink class="nav-link rounded-3 px-3 py-2 d-flex align-items-center" href="/reports">
+                <i class="bi bi-bar-chart-fill fs-5 me-3"></i>Reports
+            </NavLink>
+        </li>
+    </ul>
+    <div class="sidebar-footer">
+        <button type="button" class="btn btn-logout w-100 py-2 d-flex align-items-center justify-content-center" @onclick="DoLogout">
+            <i class="bi bi-box-arrow-left fs-5 me-2"></i>Logout
+        </button>
+    </div>
+</div>
+
+@code {
+    void DoLogout() => Nav.NavigateTo("/api/logout", forceLoad: true);
+}

@@ -1,0 +1,272 @@
+@page "/reports"
+@rendermode InteractiveServer
+@attribute [Authorize]
+@inject DashboardService DS
+@inject DonorService DonorSvc
+@inject DonationService DonationSvc
+@inject AppDbContext DB
+<PageTitle>Reports & Stock</PageTitle>
+
+<div class="dashboard-header fade-in">
+    <h4 class="fw-bold">
+        <i class="bi bi-bar-chart-fill text-danger"></i> Reports & Blood Stock
+    </h4>
+</div>
+
+@if (loaded)
+{
+    @* Stats *@
+    <div class="row g-3 mb-4 fade-in">
+        <div class="col-md-3 col-sm-6">
+            <div class="stat-card red text-center">
+                <div class="stat-number">@s.TotalDonors</div>
+                <div class="small fw-semibold">Total Donors</div>
+            </div>
+        </div>
+        <div class="col-md-3 col-sm-6">
+            <div class="stat-card blue text-center">
+                <div class="stat-number">@s.TotalRequests</div>
+                <div class="small fw-semibold">Total Requests</div>
+            </div>
+        </div>
+        <div class="col-md-3 col-sm-6">
+            <div class="stat-card green text-center">
+                <div class="stat-number">@s.TotalDonations</div>
+                <div class="small fw-semibold">Total Donations</div>
+            </div>
+        </div>
+        <div class="col-md-3 col-sm-6">
+            <div class="stat-card orange text-center">
+                <div class="stat-number">@s.PendingRequests</div>
+                <div class="small fw-semibold">Pending Requests</div>
+            </div>
+        </div>
+    </div>
+
+    @* Blood Stock with update *@
+    <div class="card-box fade-in mb-4">
+        <h5 class="fw-bold mb-3"><i class="bi bi-droplet-half text-danger me-2"></i>Blood Stock Inventory & Adjustment</h5>
+        @if (stockMsg != "")
+        {
+            <div class="alert alert-success py-2 shadow-sm mb-3">
+                <i class="bi bi-check-circle-fill me-2"></i>@stockMsg
+            </div>
+        }
+        <div class="table-responsive">
+            <table class="table mb-0">
+                <thead>
+                    <tr>
+                        <th>Blood Group</th>
+                        <th>Units Available</th>
+                        <th>Status</th>
+                        <th>Manual Adjustment</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var st in s.Stock)
+                    {
+                        <tr>
+                            <td><span class="bdot">@st.BloodGroup</span></td>
+                            <td class="fw-semibold">@st.Units units</td>
+                            <td>
+                                <span class="badge @(st.Units==0?"bg-danger":st.Units<5?"bg-warning text-dark":"bg-success")">
+                                    @(st.Units == 0 ? "Out of Stock" : st.Units < 5 ? "Low Supply" : "Available")
+                                </span>
+                            </td>
+                            <td>
+                                <div class="input-group input-group-sm" style="max-width:180px">
+                                    <input type="number" class="form-control"
+                                           @bind="vals[st.BloodGroup]" min="0"/>
+                                    <button class="btn btn-red"
+                                            @onclick="() => UpdateStock(st.BloodGroup)">
+                                        Update
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    @* Record Donation *@
+    <div class="card-box fade-in mb-4">
+        <h5 class="fw-bold mb-3"><i class="bi bi-journal-plus text-danger me-2"></i>Record New Donation</h5>
+        @if (donMsg != "")
+        {
+            <div class="alert alert-success py-2 shadow-sm mb-3">
+                <i class="bi bi-info-circle-fill me-2"></i>@donMsg
+            </div>
+        }
+        <div class="row g-3 align-items-end">
+            <div class="col-md-4">
+                <label class="form-label">Select Registered Donor</label>
+                <div class="input-group">
+                    <span class="input-group-text"><i class="bi bi-person"></i></span>
+                    <select class="form-select" @bind="donorId">
+                        <option value="0">--Select--</option>
+                        @foreach (var d in donors)
+                        {
+                            <option value="@d.Id">@d.FullName (@d.BloodGroup)</option>
+                        }
+                    </select>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Blood Group</label>
+                <div class="input-group">
+                    <span class="input-group-text"><i class="bi bi-droplet"></i></span>
+                    <select class="form-select" @bind="donBg">
+                        @foreach (var x in bgs) { <option>@x</option> }
+                    </select>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label">Units Donated</label>
+                <div class="input-group">
+                    <span class="input-group-text"><i class="bi bi-activity"></i></span>
+                    <input type="number" class="form-control" @bind="donUnits" min="1" max="5"/>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <button class="btn btn-red w-100" @onclick="RecordDonation">
+                    <i class="bi bi-plus-circle me-1"></i>Record
+                </button>
+            </div>
+        </div>
+    </div>
+
+    @* Donation History *@
+    <div class="card-box fade-in mb-4">
+        <h5 class="fw-bold mb-3"><i class="bi bi-clock-history text-danger me-2"></i>Recent Donation History</h5>
+        <div class="table-responsive">
+            <table class="table mb-0">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Donor Name</th>
+                        <th>Blood Group</th>
+                        <th>Units</th>
+                        <th>Donation Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (donations.Count == 0)
+                    {
+                        <tr>
+                            <td colspan="5" class="text-center py-4 text-muted">
+                                No donation records logged yet
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var d in donations)
+                        {
+                            <tr>
+                                <td class="fw-bold text-muted">#@d.Id</td>
+                                <td class="fw-semibold">@d.Donor?.FullName</td>
+                                <td><span class="bdot">@d.BloodGroup</span></td>
+                                <td class="fw-semibold">@d.Units units</td>
+                                <td>@d.DonationDate.ToString("dd MMM yyyy")</td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    @* Donors by blood group *@
+    <div class="card-box fade-in">
+        <h5 class="fw-bold mb-3"><i class="bi bi-pie-chart-fill text-danger me-2"></i>Active Donors Count by Group</h5>
+        <div class="table-responsive">
+            <table class="table mb-0">
+                <thead>
+                    <tr>
+                        <th>Blood Group</th>
+                        <th>Registered Donors Count</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (grouped.Count == 0)
+                    {
+                        <tr>
+                            <td colspan="2" class="text-center py-3 text-muted">No donor group records available</td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var g in grouped)
+                        {
+                            <tr>
+                                <td><span class="bdot">@g.Key</span></td>
+                                <td class="fw-semibold">@g.Value donors</td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}
+else
+{
+    <div class="loading-pulse">
+        <div class="dot"></div>
+        <div class="dot"></div>
+        <div class="dot"></div>
+    </div>
+}
+
+@code {
+    DashboardStats s = new();
+    List<Donor> donors = new();
+    List<Donation> donations = new();
+    Dictionary<string, int> grouped = new();
+    Dictionary<string, int> vals = new();
+    string stockMsg = "", donMsg = "";
+    string[] bgs = { "A+","A-","B+","B-","AB+","AB-","O+","O-" };
+    int donorId = 0, donUnits = 1;
+    string donBg = "A+";
+    bool loaded = false;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await LoadAll();
+        loaded = true;
+    }
+
+    async Task LoadAll()
+    {
+        s = await DS.GetStatsAsync();
+        donors = await DonorSvc.GetAllAsync();
+        donations = await DonationSvc.GetAllAsync();
+        grouped = donors.GroupBy(d => d.BloodGroup)
+            .ToDictionary(g => g.Key, g => g.Count());
+        foreach (var st in s.Stock)
+            vals[st.BloodGroup] = st.Units;
+    }
+
+    async Task UpdateStock(string bg)
+    {
+        var st = await DB.BloodStocks.FirstOrDefaultAsync(x => x.BloodGroup == bg);
+        if (st != null)
+        {
+            st.Units = vals[bg];
+            st.LastUpdated = DateTime.Now;
+            await DB.SaveChangesAsync();
+            stockMsg = $"{bg} updated!";
+            await LoadAll();
+        }
+    }
+
+    async Task RecordDonation()
+    {
+        if (donorId == 0) { donMsg = "Please select a donor."; return; }
+        var ok = await DonationSvc.AddAsync(donorId, donBg, donUnits);
+        donMsg = ok ? "Donation recorded!" : "Donor not eligible.";
+        await LoadAll();
+    }
+}

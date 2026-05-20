@@ -1,0 +1,89 @@
+@page "/"
+@rendermode InteractiveServer
+@attribute [Authorize]
+@inject DashboardService DS
+<PageTitle>Dashboard</PageTitle>
+@if (loading)
+{
+    <div class="loading-pulse">
+        <div class="dot"></div>
+        <div class="dot"></div>
+        <div class="dot"></div>
+    </div>
+}
+else
+{
+    <div class="dashboard-header fade-in">
+        <h4 class="fw-bold"><i class="bi bi-speedometer2 text-danger"></i> Dashboard</h4>
+        <span class="date-badge"><i class="bi bi-calendar3 me-2"></i>@DateTime.Now.ToString("dd MMM yyyy")</span>
+    </div>
+    
+    <div class="row g-3 mb-4 fade-in">
+        <div class="col-md-3 col-sm-6">
+            <div class="stat-card red">
+                <div class="stat-number">@s.TotalDonors</div>
+                <div class="small fw-semibold">Total Donors</div>
+            </div>
+        </div>
+        <div class="col-md-3 col-sm-6">
+            <div class="stat-card blue">
+                <div class="stat-number">@s.TotalRequests</div>
+                <div class="small fw-semibold">Total Requests</div>
+            </div>
+        </div>
+        <div class="col-md-3 col-sm-6">
+            <div class="stat-card orange">
+                <div class="stat-number">@s.PendingRequests</div>
+                <div class="small fw-semibold">Pending Requests</div>
+            </div>
+        </div>
+        <div class="col-md-3 col-sm-6">
+            <div class="stat-card green">
+                <div class="stat-number">@s.TotalHospitals</div>
+                <div class="small fw-semibold">Total Hospitals</div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="card-box fade-in">
+        <h5 class="fw-bold mb-4">
+            <i class="bi bi-droplet-half text-danger me-2"></i>Blood Stocks Inventory
+        </h5>
+        <div class="row g-3">
+            @foreach (var st in s.Stock)
+            {
+                <div class="col-md-3 col-6">
+                    <div class="stock-item">
+                        <div class="bdot mx-auto mb-3">@st.BloodGroup</div>
+                        <h4 class="text-danger fw-bold mb-1">@st.Units</h4>
+                        <span class="text-muted small text-uppercase fw-semibold">units</span>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+    
+    <div class="card-box fade-in">
+        <h5 class="fw-bold mb-3"><i class="bi bi-lightning-fill text-warning me-1"></i>Quick Actions</h5>
+        <div class="d-flex flex-wrap gap-2 mt-3">
+            <a href="/donors" class="btn btn-red">
+                <i class="bi bi-people-fill me-1"></i>Manage Donors
+            </a>
+            <a href="/hospitals" class="btn btn-outline-danger">
+                <i class="bi bi-hospital me-1"></i>Manage Hospitals
+            </a>
+            <a href="/reports" class="btn btn-outline-primary">
+                <i class="bi bi-bar-chart-fill me-1"></i>Reports
+            </a>
+        </div>
+    </div>
+}
+@code {
+    DashboardStats s = new();
+    bool loading = true;
+    protected override async Task OnInitializedAsync()
+    {
+        s = await DS.GetStatsAsync();
+        loading = false;
+    }
+}

@@ -1,0 +1,336 @@
+@page "/hospitals"
+@rendermode InteractiveServer
+@attribute [Authorize]
+@inject HospitalService HS
+@inject BloodRequestService BRS
+<PageTitle>Hospitals & Blood Requests</PageTitle>
+
+<div class="dashboard-header fade-in">
+    <h4 class="fw-bold"><i class="bi bi-hospital-fill text-danger"></i> Hospitals Management</h4>
+    <button class="btn btn-red" @onclick="ShowAdd">
+        <i class="bi bi-plus-circle me-1"></i>Add Hospital
+    </button>
+</div>
+
+@if (msg != "")
+{
+    <div class="alert alert-success fade-in shadow-sm">
+        <i class="bi bi-check-circle-fill me-2"></i>@msg
+    </div>
+}
+
+<div class="card-box fade-in p-0 border-0 shadow-sm overflow-hidden mb-5">
+    <div class="table-responsive">
+        <table class="table mb-0">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Name</th>
+                    <th>City</th>
+                    <th>Phone</th>
+                    <th>Status</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (hospitals.Count == 0)
+                {
+                    <tr>
+                        <td colspan="6" class="text-center py-5 text-muted">
+                            <i class="bi bi-building d-block mb-2" style="font-size: 2rem;"></i>
+                            No hospitals registered yet
+                        </td>
+                    </tr>
+                }
+                else
+                {
+                    @foreach (var h in hospitals)
+                    {
+                        <tr>
+                            <td class="fw-bold text-muted">#@h.Id</td>
+                            <td class="fw-semibold">@h.Name</td>
+                            <td>@h.City</td>
+                            <td>@h.Phone</td>
+                            <td>
+                                <span class="badge @(h.IsApproved ? "bg-success" : "bg-warning")">
+                                    @(h.IsApproved ? "Approved" : "Pending")
+                                </span>
+                            </td>
+                            <td class="text-end">
+                                <button class="btn btn-sm btn-outline-primary me-1"
+                                        @onclick="() => ShowEdit(h)">
+                                    <i class="bi bi-pencil"></i>
+                                </button>
+                                <button class="btn btn-sm btn-outline-danger"
+                                        @onclick="() => DeleteH(h.Id)">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@* Blood Requests section *@
+<div class="dashboard-header mt-5 fade-in">
+    <h4 class="fw-bold"><i class="bi bi-clipboard2-pulse text-danger"></i> Blood Requests</h4>
+    <button class="btn btn-outline-danger" @onclick="ShowReq">
+        <i class="bi bi-plus-circle me-1"></i>New Request
+    </button>
+</div>
+
+<div class="card-box fade-in p-0 border-0 shadow-sm overflow-hidden">
+    <div class="table-responsive">
+        <table class="table mb-0">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Patient</th>
+                    <th>Blood Group</th>
+                    <th>Units</th>
+                    <th>Hospital</th>
+                    <th>Status</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (requests.Count == 0)
+                {
+                    <tr>
+                        <td colspan="7" class="text-center py-5 text-muted">
+                            <i class="bi bi-heart-pulse d-block mb-2" style="font-size: 2rem;"></i>
+                            No blood requests found
+                        </td>
+                    </tr>
+                }
+                else
+                {
+                    @foreach (var r in requests)
+                    {
+                        <tr>
+                            <td class="fw-bold text-muted">#@r.Id</td>
+                            <td class="fw-semibold">@r.PatientName</td>
+                            <td><span class="bdot">@r.BloodGroup</span></td>
+                            <td class="fw-semibold">@r.UnitsNeeded units</td>
+                            <td>@r.Hospital?.Name</td>
+                            <td>
+                                <span class="badge @Color(r.Status)">@r.Status</span>
+                            </td>
+                            <td class="text-end">
+                                @if (r.Status == RequestStatus.Pending)
+                                {
+                                    <button class="btn btn-sm btn-success me-1 text-white"
+                                            @onclick="() => Approve(r.Id)" title="Approve Request">
+                                        <i class="bi bi-check-lg"></i>
+                                    </button>
+                                    <button class="btn btn-sm btn-danger"
+                                            @onclick="() => Reject(r.Id)" title="Reject Request">
+                                        <i class="bi bi-x-lg"></i>
+                                    </button>
+                                }
+                                else
+                                {
+                                    <span class="text-muted small"><i class="bi bi-lock-fill me-1"></i>Processed</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@* Hospital Form Modal *@
+@if (showHForm)
+{
+    <div class="modal-backdrop fade show"></div>
+    <div class="modal fade show d-block">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header text-white">
+                    <h5 class="modal-title fw-bold"><i class="bi bi-hospital me-2"></i>@(isEdit ? "Edit Hospital Profile" : "Register Hospital")</h5>
+                    <button class="btn-close btn-close-white" @onclick="() => showHForm = false"></button>
+                </div>
+                <div class="modal-body">
+                    <EditForm Model="curH" OnValidSubmit="SaveH" FormName="HospitalForm">
+                        <DataAnnotationsValidator/>
+                        <div class="row g-3">
+                            <div class="col-12">
+                                <label class="form-label">Hospital Name*</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="bi bi-building"></i></span>
+                                    <InputText @bind-Value="curH.Name" class="form-control" placeholder="e.g. City General Hospital"/>
+                                </div>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">City*</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="bi bi-geo-alt"></i></span>
+                                    <InputText @bind-Value="curH.City" class="form-control" placeholder="e.g. Islamabad"/>
+                                </div>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">Phone</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="bi bi-telephone"></i></span>
+                                    <InputText @bind-Value="curH.Phone" class="form-control" placeholder="e.g. 051-xxxxxxx"/>
+                                </div>
+                            </div>
+                            <div class="col-12">
+                                <div class="form-check form-switch mt-2">
+                                    <InputCheckbox @bind-Value="curH.IsApproved" class="form-check-input" id="isApprovedSwitch"/>
+                                    <label class="form-check-label fw-semibold text-muted ms-2" for="isApprovedSwitch">Approve hospital immediately?</label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mt-4 d-flex justify-content-end gap-2">
+                            <button type="button" class="btn btn-outline-danger px-4"
+                                    @onclick="() => showHForm = false">Cancel</button>
+                            <button type="submit" class="btn btn-red px-4">Save</button>
+                        </div>
+                    </EditForm>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@* Blood Request Form Modal *@
+@if (showRForm)
+{
+    <div class="modal-backdrop fade show"></div>
+    <div class="modal fade show d-block">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header text-white">
+                    <h5 class="modal-title fw-bold"><i class="bi bi-clipboard2-pulse me-2"></i>Create Blood Request</h5>
+                    <button class="btn-close btn-close-white" @onclick="() => showRForm = false"></button>
+                </div>
+                <div class="modal-body">
+                    <EditForm Model="curR" OnValidSubmit="SaveR" FormName="BloodRequestForm">
+                        <DataAnnotationsValidator/>
+                        <div class="row g-3">
+                            <div class="col-12">
+                                <label class="form-label">Patient Name*</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="bi bi-person"></i></span>
+                                    <InputText @bind-Value="curR.PatientName" class="form-control" placeholder="e.g. Alice Smith"/>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label">Blood Group Needed*</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="bi bi-droplet-fill"></i></span>
+                                    <InputSelect @bind-Value="curR.BloodGroup" class="form-select">
+                                        <option value="">--Select--</option>
+                                        @foreach (var x in bgs) { <option>@x</option> }
+                                    </InputSelect>
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <label class="form-label">Units Needed*</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="bi bi-activity"></i></span>
+                                    <InputNumber @bind-Value="curR.UnitsNeeded" class="form-control" min="1"/>
+                                </div>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">Hospital Requesting*</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="bi bi-hospital"></i></span>
+                                    <InputSelect @bind-Value="curR.HospitalId" class="form-select">
+                                        <option value="0">--Select--</option>
+                                        @foreach (var h in hospitals) { <option value="@h.Id">@h.Name</option> }
+                                    </InputSelect>
+                                </div>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">Required Date*</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="bi bi-calendar-event"></i></span>
+                                    <InputDate @bind-Value="curR.RequiredDate" class="form-control"/>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mt-4 d-flex justify-content-end gap-2">
+                            <button type="button" class="btn btn-outline-danger px-4"
+                                    @onclick="() => showRForm = false">Cancel</button>
+                            <button type="submit" class="btn btn-red px-4">Submit Request</button>
+                        </div>
+                    </EditForm>
+                </div>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    List<Hospital> hospitals = new();
+    List<BloodRequest> requests = new();
+    Hospital curH = new();
+    BloodRequest curR = new() { RequiredDate = DateTime.Now.AddDays(1) };
+    string msg = "";
+    string[] bgs = { "A+","A-","B+","B-","AB+","AB-","O+","O-" };
+    bool showHForm = false, showRForm = false, isEdit = false;
+
+    protected override async Task OnInitializedAsync()
+    {
+        hospitals = await HS.GetAllAsync();
+        requests = await BRS.GetAllAsync();
+    }
+
+    void ShowAdd() { curH = new(); isEdit = false; showHForm = true; }
+    void ShowEdit(Hospital h)
+    {
+        curH = new Hospital { Id=h.Id, Name=h.Name, City=h.City, Phone=h.Phone, IsApproved=h.IsApproved };
+        isEdit = true; showHForm = true;
+    }
+    void ShowReq() { curR = new() { RequiredDate = DateTime.Now.AddDays(1) }; showRForm = true; }
+
+    async Task SaveH()
+    {
+        if (isEdit) await HS.UpdateAsync(curH);
+        else await HS.AddAsync(curH);
+        msg = "Hospital saved!"; showHForm = false;
+        hospitals = await HS.GetAllAsync();
+    }
+
+    async Task DeleteH(int id)
+    {
+        await HS.DeleteAsync(id);
+        msg = "Hospital deleted!";
+        hospitals = await HS.GetAllAsync();
+    }
+
+    async Task SaveR()
+    {
+        await BRS.AddAsync(curR);
+        msg = "Request submitted!"; showRForm = false;
+        requests = await BRS.GetAllAsync();
+    }
+
+    async Task Approve(int id)
+    {
+        var ok = await BRS.ApproveAsync(id);
+        msg = ok ? "Approved! Stock updated." : "Not enough stock!";
+        requests = await BRS.GetAllAsync();
+    }
+
+    async Task Reject(int id)
+    {
+        await BRS.RejectAsync(id);
+        msg = "Request rejected.";
+        requests = await BRS.GetAllAsync();
+    }
+
+    string Color(RequestStatus s) => s switch
+    {
+        RequestStatus.Approved => "bg-success",
+        RequestStatus.Rejected => "bg-danger",
+        _ => "bg-warning text-dark"
+    };
+}
